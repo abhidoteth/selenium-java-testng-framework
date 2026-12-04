@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Open defects in the demo app. These tests assert the correct behaviour, so they FAIL until the bugs are fixed. -->
+<suite name="saucedemo-known-bugs" parallel="methods" thread-count="3">
+  <test name="known-bugs">
+    <groups>
+      <run>
+        <include name="known-bug"/>
+      </run>
+    </groups>
+    <classes>
+      <class name="io.github.abhidoteth.tests.KnownBugTests"/>
+    </classes>
+  </test>
+</suite>

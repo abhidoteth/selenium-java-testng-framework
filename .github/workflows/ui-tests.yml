@@ -1,0 +1,62 @@
+name: UI tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "30 4 * * *"   # every day, to catch changes on the demo site
+  workflow_dispatch:
+
+jobs:
+  regression:
+    name: Regression (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run regression suite
+        run: mvn -B test -Dbrowser=${{ matrix.browser }} -Dheadless=true -Dretries=1
+      - name: Upload report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.browser }}
+          path: |
+            target/surefire-reports/
+            target/screenshots/
+          if-no-files-found: ignore
+
+  known-bugs:
+    name: Known bugs still reproduce
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # These tests assert the correct behaviour, so they must FAIL while the bugs exist.
+      # If they start passing, the bugs were fixed and the tests should move to the main suite.
+      - name: Run known-bug suite (expected to fail)
+        run: |
+          if mvn -B test -Dsuite=known-bugs.xml -Dheadless=true; then
+            echo "::error::Known bugs no longer reproduce. Move these tests into the main suite."
+            exit 1
+          fi
+          echo "All 3 known bugs still reproduce, as expected."
+      - name: Upload screenshots of the bugs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: known-bug-screenshots
+          path: target/screenshots/
+          if-no-files-found: ignore

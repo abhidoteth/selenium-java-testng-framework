@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Main suite: every test except the known-bug ones. Methods run in parallel, one browser each. -->
+<suite name="saucedemo-regression" parallel="methods" thread-count="4" data-provider-thread-count="3">
+  <test name="regression">
+    <groups>
+      <run>
+        <exclude name="known-bug"/>
+      </run>
+    </groups>
+    <packages>
+      <package name="io.github.abhidoteth.tests"/>
+    </packages>
+  </test>
+</suite>
