@@ -33,6 +33,13 @@ mvn test -Dgroups=smoke               # only the smoke tests
 mvn test -Dsuite=known-bugs.xml       # the known-bug suite (these fail on purpose)
 ```
 
+## Why I chose this
+
+- **Swag Labs.** It's built for test practice, and its `problem_user` account has real bugs to find.
+- **Page objects and `data-test` locators.** A style change doesn't break the tests, and a page change is fixed in one place.
+- **Known bugs in their own suite.** Open defects stay visible without failing every build.
+- **One browser per test thread.** Tests can run in parallel without sharing a session.
+
 ## What it covers
 
 | Area | Test | What it checks |
