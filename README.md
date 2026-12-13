@@ -1,18 +1,18 @@
 # selenium-java-testng-framework
 
 [![UI tests](https://github.com/abhidoteth/selenium-java-testng-framework/actions/workflows/ui-tests.yml/badge.svg)](https://github.com/abhidoteth/selenium-java-testng-framework/actions/workflows/ui-tests.yml)
-![Java 17+](https://img.shields.io/badge/Java-17%2B-orange)
-![Selenium 4](https://img.shields.io/badge/Selenium-4-43B02A)
-![TestNG](https://img.shields.io/badge/TestNG-7-blue)
 
-A UI test framework for [Swag Labs (saucedemo.com)](https://www.saucedemo.com), a public demo shop made for practising test automation. Selenium 4 with Java and TestNG, built on the Page Object Model. GitHub Actions runs it on Chrome and Firefox on every push, every pull request and once a day.
+A UI test framework for [Swag Labs (saucedemo.com)](https://www.saucedemo.com), a public demo shop made for practising test automation.
 
-| | |
-|---|---|
-| **Regression tests** | 16 (login, cart, sorting, checkout), all passing |
-| **Known-bug tests** | 3, each one catches a real defect in the demo app |
-| **Browsers** | Chrome and Firefox, headless, in parallel |
-| **Flaky-test policy** | no fixed sleeps; 1 retry on CI only, and a retried pass stays visible in the report |
+**What it shows**
+
+- Page Object Model with stable `data-test` locators and no `Thread.sleep`
+- 16 regression tests (login, cart, sorting, checkout), including a data-driven login test
+- 3 known-bug tests in their own suite, so open defects stay visible without blocking the build
+- Parallel, headless Chrome and Firefox in GitHub Actions, with a screenshot on every failure
+- A clear flaky-test policy: no fixed sleeps, 1 retry on CI only, and a retried pass stays visible in the report
+
+**Stack:** Java 17+, Selenium 4, TestNG 7, Maven, GitHub Actions
 
 ## Run it
 
@@ -75,8 +75,8 @@ known-bugs.xml    the known-bug suite
 
 - **Locators:** the app's `data-test` attributes, which don't change when the styling does. No XPath based on layout.
 - **Waits:** every action waits for a real condition (visible, clickable). There is no `Thread.sleep` anywhere.
-- **Parallel runs:** each test has its own browser through a `ThreadLocal` driver. An early version shared one driver field between threads and tests broke each other's sessions; the fix is in `BaseTest.driver()`.
-- **React inputs:** `clear()` empties the field on screen but not React's state, so the old value came back on submit. `BasePage.type()` uses select-all + delete, which React does register.
+- **Parallel runs:** each test has its own browser through a `ThreadLocal` driver (`BaseTest.driver()`), so tests running at the same time never share a session.
+- **React inputs:** `clear()` empties the field on screen but not React's state, so the old value can come back on submit. `BasePage.type()` uses select-all + delete, which React does register.
 - **Failures:** a screenshot is saved to `target/screenshots/`, and CI uploads it with the TestNG report.
 
 ## CI
